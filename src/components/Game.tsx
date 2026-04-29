@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import type { GameState } from '@/lib/types';
 import { WORD_LENGTH } from '@/lib/constants';
 import { buildDisplayRows } from '@/lib/board';
+import { evaluateGuess } from '@/lib/validate';
 import { Board } from './Board';
 
 const ANSWER = 'REACT';
@@ -24,6 +25,21 @@ export function Game() {
         setState((prev) => {
           if (prev.status !== 'playing') return prev;
           return { ...prev, currentGuess: prev.currentGuess.slice(0, -1) };
+        });
+        return;
+      }
+
+      if (key === 'ENTER') {
+        setState((prev) => {
+          if (prev.status !== 'playing') return prev;
+          if (prev.currentGuess.length !== WORD_LENGTH) return prev;
+
+          const evaluated = evaluateGuess(prev.currentGuess, prev.answer);
+          return {
+            ...prev,
+            guesses: [...prev.guesses, evaluated],
+            currentGuess: '',
+          };
         });
         return;
       }
